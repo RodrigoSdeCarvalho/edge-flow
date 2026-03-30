@@ -17,7 +17,7 @@ pub fn benchmark(_attr: TokenStream, item: TokenStream) -> TokenStream {
             let _instant = std::time::Instant::now();
             let _result = (|| #block )();
             let benchmark_msg = format!("BENCHMARK<{}> = {:?}ms", stringify!(#sig), _instant.elapsed().as_millis());
-            dbg!(benchmark_msg);
+            tracing::debug!(benchmark = %benchmark_msg);
             _result
         }
     };

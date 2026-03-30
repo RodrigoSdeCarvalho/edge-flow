@@ -35,7 +35,7 @@ pub async fn publish(
     Path(topic_name): Path<String>,
     Json(raw_message): Json<Value>,
 ) -> impl IntoResponse {
-    println!("Publishing to topic: {}", topic_name);
+    tracing::info!(topic = %topic_name, "Publishing to topic");
     match service
         .bridge
         .topic_registry
@@ -65,7 +65,7 @@ pub async fn subscribe(
     Path(topic_name): Path<String>,
     Json(request): Json<SubscriptionRequest>,
 ) -> impl IntoResponse {
-    println!("Subscribing to topic: {}", topic_name);
+    tracing::info!(topic = %topic_name, "Subscribing to topic");
 
     match subscribe_by_topic_name(&service, &topic_name, request.callback_url).await {
         Ok(_) => StatusCode::OK.into_response(),

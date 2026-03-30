@@ -49,7 +49,7 @@ struct WebhookHandler {
 
 impl WebhookHandler {
     fn new(callback_url: String) -> Self {
-        println!("Creating new WebhookHandler");
+        tracing::debug!("Creating new WebhookHandler");
         Self {
             callback_url,
             client: reqwest::Client::new(),
@@ -63,7 +63,7 @@ where
     T: Send + Sync + Serialize + DeserializeOwned + Clone + 'static,
 {
     async fn handle(&self, msg: Event<T>) -> Result<(), Error> {
-        println!("Sending message to: {}", self.callback_url);
+        tracing::debug!(callback_url = %self.callback_url, "Sending message to webhook");
         self.client
             .post(&self.callback_url)
             .json(&msg)

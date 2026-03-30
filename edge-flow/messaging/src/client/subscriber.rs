@@ -64,7 +64,7 @@ impl Subscriber {
                     match callback(payload.0) {
                         Ok(_) => StatusCode::OK.into_response(),
                         Err(e) => {
-                            println!("Error in callback: {:?}", e);
+                            tracing::error!(error = ?e, "Error in callback");
                             StatusCode::INTERNAL_SERVER_ERROR.into_response()
                         }
                     }

@@ -6,30 +6,37 @@ on:
       - '**'
   pull_request:
     branches:
-      - '**'
+      - main
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
+    defaults:
+      run:
+        working-directory: edge-flow
+
     steps:
       - uses: actions/checkout@v3
 
-      - name: Install Dependencies
-        run: |
-          sudo apt-get update
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo registry
+        uses: actions/cache@v3
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            edge-flow/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('edge-flow/Cargo.lock') }}
+          restore-keys: ${{ runner.os }}-cargo-
 
       - name: Build
-        run: |
-          cd edge-flow && cargo build
-          # cargo install sqlx-cli --no-default-features --features postgres
-          # sqlx migrate run
+        run: cargo build --workspace
 
       - name: Run tests
-        run: |
-          cd edge-flow && cargo test
+        run: cargo test --workspace
 
-      - name: Run examples
-        run: |
-          cd edge-flow && cargo run --example temperature_monitor
-          cargo run --example simple_subscriber
+      - name: Run standalone example
+        run: cargo run --example temperature_monitor

@@ -21,13 +21,14 @@ struct TemperatureHandler;
 #[async_trait]
 impl MessageHandler<TemperatureReading> for TemperatureHandler {
     async fn handle(&self, msg: Event<TemperatureReading>) -> Result<(), Error> {
-        println!("Received message: {:?}", msg);
+        tracing::info!(message = ?msg, "Received message");
         Ok(())
     }
 }
 
 #[tokio::main]
 async fn main() -> Result<(), Error> {
+    tracing_subscriber::fmt::init();
     let topic_config = TopicConfig {
         delivery_guarantee: DeliveryGuarantee::ExactlyOnce,
         ordering_attribute: None,
@@ -73,10 +74,10 @@ async fn main() -> Result<(), Error> {
     for reading in readings {
         match topic.publish(reading).await {
             Ok(msg_id) => {
-                println!("Published message with ID: {}", msg_id);
+                tracing::info!(message_id = %msg_id, "Published message");
             }
             Err(e) => {
-                println!("Error publishing message: {:?}", e);
+                tracing::error!(error = ?e, "Error publishing message");
             }
         }
 

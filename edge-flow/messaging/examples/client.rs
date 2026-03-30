@@ -6,6 +6,7 @@ use messaging::{
 
 #[tokio::main]
 async fn main() {
+    tracing_subscriber::fmt::init();
     let client = PubSubClient::new("http://localhost:3000".to_string());
     let publisher = client.publisher();
     let mut store = HandlerStore::new();
@@ -13,8 +14,7 @@ async fn main() {
     let subscriber = client.subscriber();
     let handle_logs = subscriber
         .subscribe("logs", "handle_logs", |event: Event<LogMessage>| {
-            println!("Received event: {:?}", event);
-            println!("Message: {:?}", event.event_id);
+            tracing::info!(event = ?event, event_id = ?event.event_id, "Received event");
             Ok(())
         })
         .await
@@ -32,7 +32,7 @@ async fn main() {
         .publish("logs", log)
         .await
         .expect("Failed to publish");
-    println!("Published message with ID: {}", msg_id);
+    tracing::info!(message_id = %msg_id, "Published message");
 
     tokio::time::sleep(tokio::time::Duration::from_secs(15)).await;
 }

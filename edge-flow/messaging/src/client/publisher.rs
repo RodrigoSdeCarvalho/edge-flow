@@ -19,7 +19,7 @@ impl Publisher {
     {
         let url = format!("{}/topics/{}/publish", self.base_url, topic);
 
-        println!("Publishing message to topic: {}", topic);
+        tracing::info!(topic = %topic, "Publishing message to topic");
         let response = self
             .client
             .post(&url)
@@ -27,7 +27,7 @@ impl Publisher {
             .send()
             .await
             .map_err(|e| Error::Transport(e.to_string()))?;
-        println!("response: {:?}", response);
+        tracing::debug!(?response, "Received publish response");
 
         let message_id = response
             .json::<String>()
